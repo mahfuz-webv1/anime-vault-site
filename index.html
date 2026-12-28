@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anime Vault</title>
+<meta name="claude:search" content="A browsable catalog of well-known anime series and films with a short plot line for each. Visitors search by title and filter by genre such as action, fantasy, sports or romance, then look a title up on MyAnimeList. Paper-white manga-style layout with colored title blocks and a dark mode. Similar to an anime list or anime database.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F4F8;--ink:#14131A;--mute:#5E5C6B;--edge:#14131A;--red:#C81E34;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121C;--ink:#F1EFF7;--mute:#A9A5BA;--edge:#4A4660;--red:#FF6B7D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14121C;--ink:#F1EFF7;--mute:#A9A5BA;--edge:#4A4660;--red:#FF6B7D;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 56px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:2px solid var(--edge)}
+.brand{font:400 1.2rem "Dela Gothic One",system-ui,sans-serif;color:var(--ink);text-decoration:none}
+.follow{color:var(--red);font-weight:700;text-decoration:none}
+h1{font:400 clamp(2.4rem,8vw,4.6rem)/1 "Dela Gothic One",system-ui,sans-serif;margin:44px 0 12px;max-width:12ch}
+.lead{color:var(--mute);max-width:48ch;margin:0 0 28px}
+.search{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:10px 0;border-radius:0}
+.search::placeholder{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chip{font:inherit;font-weight:500;color:var(--ink);background:transparent;border:2px solid var(--edge);padding:4px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mute);font-size:.9rem;margin:16px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin:0;padding:0;list-style:none}
+.tile{border:2px solid var(--edge);display:flex;flex-direction:column;height:100%}
+.cover{height:96px;background:hsl(var(--h) 55% 40%);color:#fff;font:400 2.2rem "Dela Gothic One",system-ui,sans-serif;display:flex;align-items:flex-end;padding:8px 14px}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tile h2{font:400 1.05rem/1.25 "Dela Gothic One",system-ui,sans-serif;margin:0}
+.meta{font-size:.85rem;color:var(--mute);margin:0}
+.meta b{color:var(--ink)}
+.blurb{margin:0;font-size:.92rem}
+.look{margin-top:auto;padding-top:8px;color:var(--red);font-weight:700;font-size:.9rem;text-decoration:none}
+.look:hover{text-decoration:underline}
+.empty{grid-column:1/-1;padding:28px 0;color:var(--mute)}
+.empty button{font:inherit;color:var(--red);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}.gate{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border:2px solid var(--edge);padding:20px;margin:0 0 8px}.gate h2{font:400 1.2rem "Dela Gothic One",system-ui,sans-serif;margin:0}.gate p{margin:4px 0 0;color:var(--mute);font-size:.92rem}.gbtns{display:flex;gap:8px;flex-wrap:wrap}.gb{font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;padding:10px 20px;cursor:pointer}.gb[disabled]{background:transparent;color:var(--ink);border:2px solid var(--edge);cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="#">Anime Vault</a></header>
+<h1>Anime worth a weekend</h1>
+<p class="lead">A short list of series and films people keep recommending.</p>
+<section class="gate" id="gate" aria-live="polite"><div><h2 id="gh"></h2><p id="gm"></p></div><div class="gbtns"><button type="button" class="gb" id="b1">Follow @mafuzgm</button><button type="button" class="gb" id="b2" hidden>Open the post</button></div></section>
+<div id="vault" hidden>
+<input class="search" id="q" type="search" placeholder="Search anime" aria-label="Search anime" autocomplete="off">
+<div class="chips" id="chips"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<ul class="grid" id="grid"></ul>
+</div>
+</div>
+<script>
+var A=[
+["Death Note",2006,["Mystery","Drama"],"A student finds a notebook that kills anyone whose name is written in it.",350],
+["Fullmetal Alchemist: Brotherhood",2009,["Action","Adventure","Fantasy"],"Two brothers search for a way to undo a failed alchemy experiment.",25],
+["Attack on Titan",2013,["Action","Drama"],"Humanity lives behind walls while giant creatures hunt outside.",5],
+["Cowboy Bebop",1998,["Sci-Fi","Action"],"Bounty hunters drift through space, chasing jobs and their pasts.",215],
+["Steins;Gate",2011,["Sci-Fi","Mystery"],"A group of friends learns they can send messages to the past.",40],
+["Hunter x Hunter",2011,["Adventure","Action"],"A boy becomes a Hunter to find his father.",145],
+["Demon Slayer",2019,["Action","Fantasy"],"A boy hunts demons after his family is attacked.",340],
+["Jujutsu Kaisen",2020,["Action","Fantasy"],"A student joins a school of sorcerers to fight curses.",255],
+["Spy x Family",2022,["Comedy","Action"],"A spy, an assassin and a telepathic girl pose as a family.",330],
+["Frieren: Beyond Journey’s End",2023,["Fantasy","Adventure"],"An elf mage looks back on her travels after the hero dies.",175],
+["Haikyu!!",2014,["Sports","Drama"],"A short volleyball player takes on the sport with his rival.",22],
+["Vinland Saga",2019,["Action","Drama"],"A young Viking begins with revenge and looks for another way.",200],
+["One Punch Man",2015,["Comedy","Action"],"A hero who wins every fight is bored by it.",48],
+["My Hero Academia",2016,["Action","Comedy"],"In a world of superpowers, a powerless boy trains to be a hero.",130],
+["Violet Evergarden",2018,["Drama","Fantasy"],"A former soldier writes letters for others and learns about feelings.",270],
+["Chainsaw Man",2022,["Action","Fantasy"],"A poor devil hunter fuses with his pet devil to survive.",12],
+["Spirited Away",2001,["Fantasy","Adventure"],"A girl works in a bathhouse for spirits to save her parents.",190],
+["Your Name",2016,["Romance","Drama"],"Two teenagers who have never met start swapping bodies.",300],
+["One Piece",1999,["Adventure","Comedy"],"A rubber-bodied pirate sets out to find the ultimate treasure.",8]
+];
+var G=["All","Action","Adventure","Comedy","Drama","Fantasy","Sci-Fi","Mystery","Romance","Sports"],cur="All";
+var q=document.getElementById("q"),grid=document.getElementById("grid"),chips=document.getElementById("chips"),count=document.getElementById("count");
+function chipsDraw(){chips.innerHTML="";G.forEach(function(g){var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=g;b.setAttribute("aria-pressed",g===cur);b.onclick=function(){cur=g;chipsDraw();draw()};chips.appendChild(b)})}
+function draw(){
+document.getElementById("vault").hidden=!unlocked;if(!unlocked){grid.innerHTML="";count.textContent="";return}
+var s=q.value.trim().toLowerCase();
+var r=A.filter(function(a){return(cur==="All"||a[2].indexOf(cur)>-1)&&(!s||(a[0]+" "+a[3]).toLowerCase().indexOf(s)>-1)});
+count.textContent=r.length+(r.length===1?" title":" titles");
+if(!r.length){grid.innerHTML='<li class="empty">Nothing matches. Try another word or <button type="button" id="clr">clear the filters</button>.</li>';document.getElementById("clr").onclick=function(){q.value="";cur="All";chipsDraw();draw()};return}
+grid.innerHTML=r.map(function(a){var ini=a[0].split(/[\s:;]+/).filter(Boolean).slice(0,2).map(function(w){return w[0]}).join("");
+return'<li><article class="tile"><div class="cover" style="--h:'+a[4]+'" aria-hidden="true">'+ini+'</div><div class="body"><h2>'+a[0]+'</h2><p class="meta"><b>'+a[1]+'</b>, '+a[2].join(" and ")+'</p><p class="blurb">'+a[3]+'</p><a class="look" href="https://myanimelist.net/anime.php?q='+encodeURIComponent(a[0])+'" target="_blank" rel="noopener">Look it up on MyAnimeList</a></div></article></li>'}).join("")}
+var POST_URL="";/* paste your X post link between the quotes */
+var FOLLOW_URL="https://x.com/mafuzgm",KEY="animevault-unlocked";
+var steps={follow:false,post:!POST_URL},unlocked=false;
+try{if(localStorage.getItem(KEY)==="1")unlocked=true}catch(e){}
+var b1=document.getElementById("b1"),b2=document.getElementById("b2"),gate=document.getElementById("gate"),gm=document.getElementById("gm"),gh=document.getElementById("gh");
+function refresh(){
+if(steps.follow&&steps.post&&!unlocked){unlocked=true;try{localStorage.setItem(KEY,"1")}catch(e){}}
+gate.hidden=unlocked;
+if(!unlocked){gh.textContent="Follow to open the vault";gm.textContent=POST_URL?"Follow @mafuzgm on X and open the post.":"Follow @mafuzgm on X, then come back here.";
+b1.disabled=steps.follow;b1.textContent=steps.follow?"Followed":"Follow @mafuzgm";
+b2.hidden=!POST_URL;b2.disabled=steps.post;b2.textContent=steps.post?"Post opened":"Open the post"}
+draw()}
+function go(k,url){window.open(url,"_blank","noopener");var d=false;function fin(){if(d)return;d=true;document.removeEventListener("visibilitychange",vis);steps[k]=true;refresh()}function vis(){if(document.visibilityState==="visible")fin()}document.addEventListener("visibilitychange",vis);setTimeout(fin,8000)}
+b1.onclick=function(){go("follow",FOLLOW_URL)};b2.onclick=function(){go("post",POST_URL)};
+q.addEventListener("input",draw);chipsDraw();refresh();
+</script>
+</body>
+</html>
